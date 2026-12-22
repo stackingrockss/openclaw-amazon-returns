@@ -1,0 +1,9 @@
+www.amazon.com
+m.media-amazon.com
+images-na.ssl-images-amazon.com
+sdk.virtualearth.net
+d161vkckch5xxj.cloudfront.net
+daw4yijymbrf.cloudfront.net
+trans-qrcode-images-na.s3.us-east-1.amazonaws.com
+unagi.amazon.com
+fls-na.amazon.com

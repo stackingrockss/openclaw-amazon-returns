@@ -1,0 +1,27 @@
+{
+  "name": "openclaw-amazon-returns",
+  "version": "0.9.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "24.23.0"
+  },
+  "scripts": {
+    "test": "node --test 'src/**/*.test.mjs' 'demo/**/*.test.mjs'",
+    "lint": "eslint src demo && bash -n demo/amazon/agent.sh && bash -n demo/amazon/lab.sh && bash -n demo/amazon/plain.sh && bash -n demo/amazon/run.sh && bash -n scripts/pack-returns && bash -n src/returns/openshell/browser.sh && bash -n src/returns/openshell/returns-browser.sh",
+    "typecheck": "tsc --noEmit",
+    "verify": "npm run lint && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@grpc/grpc-js": "1.14.7",
+    "@grpc/proto-loader": "0.8.1",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "jsqr": "1.4.0",
+    "parse5": "8.1.1",
+    "pngjs": "7.0.0",
+    "qrcode-generator": "2.0.4",
+    "typescript": "5.9.3"
+  }
+}

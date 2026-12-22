@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Build the plugin archive without fetching dependencies or packaging tests.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p .local
+out=$(mktemp -d "$PWD/.local/package.XXXXXXXX")
+mkdir "$out/package"
+cp src/returns/{README.md,entry.js,index.mjs,prefs.mjs,plan.mjs,guard.mjs,rules.mjs,keyfile.mjs,sheet.mjs,pdf.mjs,png.mjs,openclaw.plugin.json,package.json} "$out/package/"
+cp LICENSE THIRD-PARTY-NOTICES.txt "$out/package/"
+cp -R src/returns/skills src/returns/openshell "$out/package/" # openshell/ includes the return checker's source, not its dependencies
+tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -czf "$out/lean-returns.tgz" -C "$out" package
+sha256sum "$out/lean-returns.tgz"

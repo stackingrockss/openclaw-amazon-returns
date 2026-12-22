@@ -1,0 +1,23 @@
+{
+  "name": "@stackingrockss/openclaw-amazon-returns",
+  "version": "0.9.0",
+  "type": "module",
+  "description": "Do Amazon US returns in a signed-in browser confined by NVIDIA OpenShell, with saved preferences, send back the drop-off QR code and keep a printable drop-off sheet of every open return. Needs Linux x86_64, Docker and OpenShell 0.1.12.",
+  "openclaw": {
+    "extensions": [
+      "./entry.js"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.12.8"
+    },
+    "build": {
+      "openclawVersion": "2026.12.8"
+    }
+  },
+  "license": "MIT AND Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stackingrockss/openclaw-amazon-returns.git",
+    "directory": "src/returns"
+  }
+}

@@ -1,0 +1,141 @@
+# OpenShell policy for the returns browser.
+#
+# Submissions are blocked unless listed. On www.amazon.com the browser may read
+# pages, but may only POST to sign-in, to Amazon's "I am human" check
+# (/checkpoint/validate), to the Returns Center (/spr/returns/) and to "See more"
+# on Your Returns (/your-returns/load-more). Buying, paying, and changing an
+# address, email, password or 2FA all need a POST somewhere else, so OpenShell
+# denies them, whatever the spelling of the path. The deny rules are a second
+# layer for pages that act or expose account details on a plain GET.
+#
+# These rules can't see inside a submission. The return checker (checker/) can: it
+# holds refund choices and final confirms to the owner's limits, and if it is gone
+# nothing reaches www.amazon.com. The policy doesn't protect the sign-in from
+# whoever controls the debugging port.
+version: 1
+filesystem_policy:
+  read_only: ["/usr", "/etc", "/opt", "/lib", "/lib64", "/bin", "/sys", "/proc"]
+  read_write: ["/tmp", "/sandbox", "/dev/shm"]
+landlock:
+  compatibility: hard_requirement
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+network_middlewares:
+  return-check:
+    middleware: return-check
+    on_error: fail_closed
+    endpoints:
+      include: ["www.amazon.com"]
+    # returns-browser.sh fills this in from the owner's limits; empty is refused.
+    config: {}
+network_policies:
+  amazon_returns:
+    endpoints:
+      - host: "www.amazon.com"
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: {method: GET, path: "/**"}
+          - allow: {method: HEAD, path: "/**"}
+          - allow: {method: POST, path: "/spr/returns/**"}
+          - allow: {method: POST, path: "/your-returns/load-more"}
+          - allow: {method: POST, path: "/checkpoint/validate"}
+          - allow: {method: POST, path: "/ax/claim"}
+          - allow: {method: POST, path: "/ap/signin"}
+          - allow: {method: POST, path: "/ap/signin/**"}
+          - allow: {method: POST, path: "/ap/cvf/**"}
+          - allow: {method: POST, path: "/ap/mfa"}
+        deny_rules:
+          - {method: "*", path: "/lean-returns-guard/**"}
+          - {method: "*", path: "/checkout/**"}
+          - {method: "*", path: "/gp/buy/**"}
+          - {method: "*", path: "/gp/checkoutportal/**"}
+          - {method: "*", path: "/gp/item-dispatch/**"}
+          - {method: "*", path: "/gp/add-to-cart/**"}
+          - {method: "*", path: "/cart/add-to-cart/**"}
+          - {method: "*", path: "/gp/aws/cart/**"}
+          - {method: "*", path: "/gp/cart/**"}
+          - {method: "*", path: "/gp/product/handle-buy-box/**"}
+          - {method: "*", path: "/cpe/**"}
+          - {method: "*", path: "/gp/wallet/**"}
+          - {method: "*", path: "/a/**"}
+          - {method: "*", path: "/ap/cnep"}
+          - {method: "*", path: "/ap/cnep/**"}
+          - {method: "*", path: "/gp/css/account/**"}
+          - {method: "*", path: "/gp/subscribe-and-save/**"}
+          - {method: "*", path: "/auto-deliveries/**"}
+          - {method: "*", path: "/gp/primecentral/**"}
+          - {method: "*", path: "/amazonprime"}
+          - {method: "*", path: "/prime/**"}
+          - {method: "*", path: "/gp/prime/**"}
+          - {method: "*", path: "/gp/digital/**"}
+          - {method: "*", path: "/gp/video/**"}
+          - {method: "*", path: "/kindle-dbs/**"}
+          - {method: "*", path: "/hz/mycd/**"}
+          - {method: "*", path: "/hz/contact-us/**"}
+          - {method: "*", path: "/gp/gc/**"}
+          - {method: "*", path: "/gc/**"}
+          - {method: "*", path: "/alm/**"}
+      - host: "m.media-amazon.com"
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: {method: GET, path: "/**"}
+      - host: "images-na.ssl-images-amazon.com"
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: {method: GET, path: "/**"}
+      # Amazon's drop-off store picker, then its return QR codes.
+      - host: "sdk.virtualearth.net"
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: {method: GET, path: "/**"}
+      - host: "d161vkckch5xxj.cloudfront.net"
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: {method: GET, path: "/**"}
+      - host: "daw4yijymbrf.cloudfront.net"
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: {method: GET, path: "/**"}
+      - host: "trans-qrcode-images-na.s3.us-east-1.amazonaws.com"
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: {method: GET, path: "/**"}
+      - host: "unagi.amazon.com"
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: {method: POST, path: "/1/events/**"}
+      - host: "fls-na.amazon.com"
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: {method: GET, path: "/**"}
+          - allow: {method: POST, path: "/**"}
+      # AWS WAF: the automatic browser check Amazon runs before showing a page.
+      - host: "**.token.awswaf.com"
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: {method: GET, path: "/**"}
+          - allow: {method: POST, path: "/**"}
+    binaries:
+      - path: /usr/lib/chromium/chromium
+      - path: /usr/bin/curl

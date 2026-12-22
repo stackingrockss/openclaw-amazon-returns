@@ -1,0 +1,18 @@
+# What the returns browser may submit to Amazon. Only the person who runs
+# returns-browser.sh on this machine can change this, for example:
+#   returns-browser.sh limits dropoff:Pickup=never
+# Rules you give the agent in chat work inside these limits:
+#   allow  on, unless you say no in chat
+#   ask    off, until you allow it in chat and approve the request
+#   never  off, and chat can't change it
+# A drop-off type that isn't listed counts as ask.
+card=allow
+balance=ask
+replacement=ask
+paid_dropoff=never
+dropoff:PackageLess_UPSDropOff=allow
+dropoff:Staples_AMZL_PackageFree_Dropoff=allow
+dropoff:RAC_PackageFree_Dropoff=allow
+dropoff:Fedex_Packageless_Dropoff_AmazonUS=allow
+dropoff:Dropoff=allow
+dropoff:Pickup=allow
