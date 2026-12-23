@@ -2,6 +2,8 @@
 
 Tell your OpenClaw agent "return the red jacket" and it does the Amazon US return online, then sends you the drop-off QR code. It also keeps a printable sheet of every open return, so you can drop them all off in one trip.
 
+**[Watch the 2-minute demo video](https://youtu.be/8CVkxVI5DMs)** · **[Get it on ClawHub](https://clawhub.ai/stackingrockss/plugins/lean-returns)**
+
 The agent works in a browser signed in to your Amazon account, so that browser runs inside an [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell) sandbox. OpenShell lets returns through and blocks purchases. It also enforces your own rules: say "no Staples" in chat, and a Staples return is refused before Amazon gets it.
 
 Allowing something again needs your approval:
@@ -117,8 +119,14 @@ When you're done, `demo/amazon/run.sh down` removes the lab. [More about the lab
 
 This makes real returns on a real Amazon account. Start with the lab, then follow the [plugin guide](src/returns/README.md):
 
-1. Build the plugin with `bash scripts/pack-returns`. It prints the path of the archive.
-2. Review the code, then install that archive with `openclaw plugins install <archive> --force --accept-capabilities`.
+1. Review the code, then install the plugin from [ClawHub](https://clawhub.ai/stackingrockss/plugins/lean-returns):
+
+   ```bash
+   openclaw plugins install clawhub:@stackingrockss/openclaw-amazon-returns --accept-capabilities
+   ```
+
+   To build it yourself instead, clone this repo, run `bash scripts/pack-returns`, then `openclaw plugins install <archive> --force --accept-capabilities` with the path it prints.
+2. Clone this repo on the host if you haven't. The setup script in step 4 runs from it.
 3. Allow your agent to use `browser`, `return_prefs`, `return_guard`, `return_rules`, `return_plan` and `return_sheet`. For the rules to hold against the agent itself, it must not have a shell or access to files outside its workspace, or be able to use another agent or tool that does.
 4. Run `src/returns/openshell/returns-browser.sh connect`, adding your container's name if OpenClaw runs in Docker. Apply the settings it prints.
 5. Open the `amazon-returns` browser profile in OpenClaw and sign in to Amazon yourself.
