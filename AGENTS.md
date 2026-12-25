@@ -42,7 +42,7 @@ Run from the repo root with the Node version in `.nvmrc`.
 
 - Setup: `npm ci --ignore-scripts`
 - Checks, same as CI: `npm run verify`
-- After changing `src/returns/openshell/`, `scripts/pack-returns` or `demo/amazon/`,
+- After changing code in `src/returns/`, `scripts/pack-returns` or `demo/amazon/`,
   also run `demo/amazon/run.sh up` and `demo/amazon/run.sh check` on a Linux x86_64
   development machine, and put the result in the pull request.
 
@@ -54,5 +54,6 @@ Run from the repo root with the Node version in `.nvmrc`.
   main as its base. A new commit needs a new review.
 - Merge only the reviewed commit (`gh pr merge --match-head-commit <sha>`), then
   confirm main is that merge.
-- Merging makes the source public but releases nothing. A version tag, a ClawHub
-  publish and an update to an installed plugin each need the maintainer's approval.
+- Anything pushed here is public at once, even on an unmerged branch. Merging releases
+  nothing: a version tag, a ClawHub publish and an update to an installed plugin each
+  need the maintainer's approval.
