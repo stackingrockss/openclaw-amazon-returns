@@ -126,7 +126,7 @@ This makes real returns on a real Amazon account. Start with the lab, then follo
    ```
 
    To build it yourself instead, clone this repo, run `bash scripts/pack-returns`, then `openclaw plugins install <archive> --force --accept-capabilities` with the path it prints.
-2. Clone this repo on the host if you haven't. The setup script in step 4 runs from it.
+2. Clone this repo on the host at the version you installed, for example `git clone --branch v0.9.0 https://github.com/stackingrockss/openclaw-amazon-returns`. The setup script in step 4 runs from it.
 3. Allow your agent to use `browser`, `return_prefs`, `return_guard`, `return_rules`, `return_plan` and `return_sheet`. For the rules to hold against the agent itself, it must not have a shell or access to files outside its workspace, or be able to use another agent or tool that does.
 4. Run `src/returns/openshell/returns-browser.sh connect`, adding your container's name if OpenClaw runs in Docker. Apply the settings it prints.
 5. Open the `amazon-returns` browser profile in OpenClaw and sign in to Amazon yourself.
@@ -165,12 +165,14 @@ npm run verify   # lint, type check and tests; no Amazon account or Docker neede
 
 The drop-off sheet tests also scan the rendered PDF if `pdftoppm` (Poppler) is installed.
 
+Read [AGENTS.md](AGENTS.md) before changing code.
+
 Inside OpenClaw the plugin's ID is `lean-returns` and its skill is `return-to-sender`, its working name during development.
 
 ## Earlier work and credits
 
 - The return flow follows a private OpenClaw skill for Amazon returns that my household used before the contest, and some of its instructions carried over. Work on this plugin began December 19, 2026. See the [changelog](CHANGELOG.md).
-- This is a snapshot of a private development repo, published with fresh history because the original contained personal details.
+- This repo was published on December 22, 2026 from a private development repo, with fresh history because the original contained personal details. Development now happens here.
 - AI agents running in OpenClaw wrote the code and tests under my direction.
 - The plugin installs no npm packages into OpenClaw. The return checker's container installs [@grpc/grpc-js](https://www.npmjs.com/package/@grpc/grpc-js) and [@grpc/proto-loader](https://www.npmjs.com/package/@grpc/proto-loader) (Apache-2.0) and [parse5](https://www.npmjs.com/package/parse5) (MIT).
 - The tests and lab also use [pngjs](https://www.npmjs.com/package/pngjs) and [qrcode-generator](https://www.npmjs.com/package/qrcode-generator) (MIT) and [jsQR](https://www.npmjs.com/package/jsqr) (Apache-2.0). Setup downloads OpenShell (Apache-2.0), Chromium and Debian and Docker images, each under its own license.

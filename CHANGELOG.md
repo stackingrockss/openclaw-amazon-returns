@@ -1,6 +1,6 @@
 # Changelog
 
-Development happened in a private repo. Dates are when each version was merged there (Pacific time).
+Versions up to 0.9.0 were developed in a private repo. Their dates are when each was merged there (Pacific time).
 
 - **December 22, 2026, 0.9.0.** Rules set in chat become OpenShell blocks. Stricter rules apply at once; looser ones need the owner's approval and wait for the next return. The checker takes one confirm at a time.
 - **December 22, 2026, 0.8.2.** The `limits` command refuses names Amazon doesn't use and says when a change wasn't applied.
