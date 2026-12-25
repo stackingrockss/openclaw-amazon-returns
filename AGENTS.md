@@ -20,8 +20,8 @@ This repo is public. Start with the [README](README.md) and the [plugin guide](s
 
 ## Checks
 
-From the repo root, with the Node version in `.nvmrc` and `pdftoppm`
-(`poppler-utils`) installed:
+From the repo root, with the Node version in `.nvmrc`. One drop-off sheet test also needs `pdftoppm`
+(`poppler-utils`) and is skipped without it:
 
     npm ci --ignore-scripts
     npm run verify
