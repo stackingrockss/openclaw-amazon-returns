@@ -1,59 +1,73 @@
 # Amazon Returns for OpenClaw
 
-An OpenClaw plugin that does Amazon US returns in a browser confined by NVIDIA
-OpenShell. Setup and test status: [README.md](README.md). Rules, limits and what
-OpenShell doesn't cover: [plugin guide](src/returns/README.md). Mock store:
-[demo lab](demo/amazon/README.md).
+Amazon US returns in a browser protected by NVIDIA OpenShell.
+Read [setup and test status](README.md) and the [plugin guide](src/returns/README.md)
+for limits and what OpenShell cannot protect.
 
-## Never
+## Protect the customer
 
-- Use a real Amazon account, a signed-in browser profile or an OpenClaw in real use
-  for development or tests. Use made-up data and the mock store. Only the maintainer
-  can approve a check on a real account, for the items they name.
-- Let the agent fall back to a browser without OpenShell, or report protection as on
-  when a check failed.
-- Add a way to buy, pay, change an address or payment method, contact Amazon support,
-  or confirm a return again when the first confirm may have gone through.
-- Put credentials, keys, order or return IDs, addresses, or screenshots or logs from
-  a real account in Git, issues or pull requests.
+- Call `return_guard` before every return. Stop if protection fails or
+  cannot be verified. Never claim a failed check passed or switch to an unprotected browser.
+- Never add purchases, payments, address or payment method changes, or
+  contact with Amazon support. If confirmation may have succeeded, do
+  not submit it again.
+- Develop and test with synthetic data, the mock store and disposable
+  profiles. No real accounts, signed-in profiles or active OpenClaw installs.
+  A separate real-account check needs maintainer approval for named items.
+- Even an unmerged branch is public. Keep credentials, keys, real order
+  and return IDs, addresses, account screenshots and logs out of Git,
+  issues and PRs. Report security problems [privately](SECURITY.md).
 
-## Protection rules
+## Enforce the limits
 
-- **Policy** (`src/returns/openshell/policy.yaml`): submissions stay denied unless
-  listed. On www.amazon.com, allow only sign-in, the human check, the Returns Center
-  and "See more" on Your Returns. Add a path only when a real return needs it and the
-  maintainer approves. A new path under `/spr/returns/` also needs a named decision in
-  `checker/rule.mjs`. The store picker and QR code hosts stay read-only.
-- **Checker** (`src/returns/openshell/checker`): trust what Amazon offered for that
-  return, never the labels in a request. Refuse anything missing, conflicting or
-  unfamiliar. Refuse returns when no rules are loaded. Decide "free" only from
-  Amazon's price for that exact option. Never log field values.
-- **Chat rules:** stricter applies at once. Looser applies only between returns, with
-  the owner's approval of that one change, in a signed message that works once. No
-  chat rule reaches the purchase policy, and no agent tool changes the host's limits.
-- **Signing key:** keep it out of the browser, logs, tool results and Git. When the
-  supported OpenClaw version changes, recheck the tool list in `src/returns/keyfile.mjs`.
-- **Mock store:** keep `src/` free of demo switches; the lab runs the packed plugin
-  unchanged. Keep its startup checks, demo banner, made-up data and own Docker daemon.
+- [Policy](src/returns/openshell/policy.yaml) denies submissions by default.
+  On www.amazon.com allow only sign-in, the human check, the Returns Center
+  and "See more" on Your Returns. Keep store picker and QR hosts read-only.
+  New paths need a real return requirement and maintainer approval.
+  Under `/spr/returns/`, also name the decision in [the checker](src/returns/openshell/checker/rule.mjs).
+- Trust Amazon's offer for this return, not request labels. Only the price
+  for that exact option establishes "free". Refuse missing, conflicting
+  or unfamiliar inputs and returns without rules. Never log field values.
+- Apply tighter chat rules immediately. Loosen only between returns with
+  the owner's approval for that one change in a single-use signed message.
+  Chat cannot change purchase policy. Agent tools cannot change host limits.
+- Keep the signing key out of browsers, logs, tool results and Git.
+  Recheck the tool list in [keyfile.mjs](src/returns/keyfile.mjs) when
+  supported OpenClaw versions change.
 
-## Commands
+## Verify
 
-Run from the repo root with the Node version in `.nvmrc`.
+From the root with the Node version in `.nvmrc`, run
+`npm ci --ignore-scripts` then `npm run verify`.
 
-- Setup: `npm ci --ignore-scripts`
-- Checks, same as CI: `npm run verify`
-- After changing code in `src/returns/`, `scripts/pack-returns` or `demo/amazon/`,
-  also run `demo/amazon/run.sh up` and `demo/amazon/run.sh check` on a Linux x86_64
-  development machine, and put the result in the pull request.
+For changes to `src/returns/`, `scripts/pack-returns` or `demo/amazon/`,
+also run the [mock lab](demo/amazon/README.md) on a dedicated Linux
+x86_64 development machine. The lab is privileged and can reach host
+services. **Starting it removes the existing lab and demo login.**
+Check ownership first. Stop if replacing anything is not authorized.
 
-## Changes and releases
+Run `demo/amazon/run.sh up` then `demo/amazon/run.sh check`. Record the
+result in the PR. Test the packed plugin unchanged. No demo switches in
+`src/`. Preserve startup checks, the demo banner, fake data and the lab's
+own Docker daemon.
 
-- One change per pull request to main, saying what was tested. No direct pushes.
-- Before merging: an independent review of the exact head commit by someone, or an
-  agent, that didn't write it, and a green CI `verify` run on that head with current
-  main as its base. A new commit needs a new review.
-- Merge only the reviewed commit (`gh pr merge --match-head-commit <sha>`), then
-  confirm main is that merge.
-- Anything pushed here is public at once, even on an unmerged branch. Merging releases
-  nothing: a version tag, a ClawHub publish and an update to an installed plugin each
-  need the maintainer's approval.
+## Merge and release
+
+One change per PR to current `main`. Describe tests. No direct pushes.
+Every new head needs independent non-author review and green CI `verify`
+against current `main`. Get maintainer approval for this PR before merging.
+Pin the reviewed SHA with `gh pr merge <pr> --match-head-commit <sha>` and
+confirm the tip of `main` is that merge commit. Stop on mismatch.
+
+Merging releases nothing. Tags, ClawHub publication and updating an
+installed plugin each need separate maintainer approval.
+
+## Contributor setup
+
+Foundation: setup-doc = README.md
+
+Foundation: doctor skipped: use the install and verification commands above.
+
+Foundation: pr-template skipped: describe the change and test results in the PR.
+
+Foundation: issue-template skipped: no issue required. Report security problems privately.
